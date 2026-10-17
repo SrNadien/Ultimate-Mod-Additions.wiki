@@ -1,5 +1,9 @@
 # Wiki de Ultimate Mod Additions (Español)
 
+NeoForge 21.1.240 · Minecraft 1.21.1 · modid `ultimatemodadditions`
+
+In English: [Ultimate-Mod-Additions-EN.md](Ultimate-Mod-Additions-EN.md)
+
 Todo el contenido del mod se define en JSON y, si KubeJS está instalado, también por script.
 Nada está grabado en el código: dificultades, drops, bolsas e intercambios se cambian desde un
 datapack sin recompilar nada.
@@ -16,7 +20,11 @@ el namespace, sólo la carpeta.
 | [Reglas de mobs](#reglas-de-mobs) | `uma/mob_rules` — qué suelta cada mob y qué tan duro es |
 | [Bolsas de botín](#bolsas-de-botín) | `uma/loot_bags` y `uma/loot_bag_additions` |
 | [Intercambios](#intercambios) | `uma/trades` — el puesto de intercambio |
-| [Monedas](#monedas) | Las nueve denominaciones y cómo se usan |
+| [Monedas](#monedas) | Monedas, billetes, la billetera, el cajero, los trabajos y la renta de claims |
+| [Tienda](#tienda) | `/shop`, el puesto de intercambio, zonas por mod y cómo editarla |
+| [Recompensas diarias](#recompensas-diarias) | `/daily` — diaria, semanal y mensual |
+| [Cuenta del equipo](#cuenta-del-equipo) | `/money team` con FTB Teams |
+| [Permisos](#permisos) | Nodos para LuckPerms y FTB Ranks |
 | [Coliseo](#coliseo) | La dimensión, el anfiteatro, el portal y la llave |
 | [KubeJS](#kubejs) | El binding `UMA` y todos sus métodos |
 | [Comandos](#comandos) | `/uma` y `/ums` |
@@ -30,8 +38,12 @@ el namespace, sólo la carpeta.
 | Dimensión coliseo | `ultimatemodadditions:coliseum` | Una dimensión propia con un anfiteatro romano que el mod construye solo. A los mobs de adentro los escala la dificultad activa y sueltan monedas y bolsas. |
 | Portal del coliseo | `ultimatemodadditions:coliseum_portal` | El bloque que llena un marco de obsidiana llorosa prendido. Caminás adentro y te lleva; comprueba el requisito jugador por jugador. No se craftea ni se levanta: aparece al prender un marco. |
 | Llave del coliseo | `ultimatemodadditions:coliseum_key` | Prende un portal. Clic derecho en cada una de las cuatro esquinas del marco de obsidiana llorosa; en la cuarta se gasta la llave. Se craftea, nunca se compra. |
-| Puesto de intercambio | `ultimatemodadditions:exchange_stand` | El bloque de la tienda. Clic derecho abre la lista de ofertas, que sale de `uma/trades/`. Se paga con cualquier mezcla de monedas y devuelve el vuelto. |
-| Monedas | `coin_10` … `coin_20000` | Nueve denominaciones de dinero. Clic derecho junta toda la plata suelta en la menor cantidad de monedas, agachado + clic derecho rompe una en más chicas. Los mobs las sueltan. |
+| Puesto de intercambio | `ultimatemodadditions:exchange_stand` | La tienda en bloque. Ocupa 5×3 de planta y 3 de alto y toda la estructura se puede tocar. Clic derecho abre la [tienda](#tienda). |
+| Monedas y billetes | `5_centavos` … `20_lucas` | Diecisiete piezas de plata argentina: siete monedas y diez billetes. Los mobs, los cofres, los trabajos y las misiones las reparten. |
+| Billetera | `ultimatemodadditions:wallet` | Guarda un saldo de hasta 100 quintillones. Cuenta para todo lo que comprás. |
+| Cajero | `ultimatemodadditions:atm` | El banco. Recibe tu tarjeta de débito y maneja tu cuenta. |
+| Tarjeta de débito | `ultimatemodadditions:debit_card` | Tu tarjeta Visa personal, la llave de tu cuenta. También anda en el puesto de intercambio. |
+| Huevo del cambista | `ultimatemodadditions:flashero_spawn_egg` | Hace aparecer a El Tío To Flashero, el aldeano cambista. Está en la pestaña creativa del mod. |
 | Bolsas de botín | `loot_bag_common` … `loot_bag_enchantment` | Ocho rarezas de contenedor. Clic derecho abre una, agachado abre la pila. Lo que sale se define en `uma/loot_bags/`. |
 
 ---
@@ -232,7 +244,7 @@ Deciden qué dificultad usa cada mob y qué suelta al morir. Se comprueban de ma
     { "loot_table": "minecraft:chests/simple_dungeon", "chance": 0.1 },
     { "bag": "ultimatemodadditions:epic", "chance": 0.02 }
   ],
-  "coins": [ { "tier": "500", "count": { "min": 1, "max": 3 }, "chance": 0.5 } ],
+  "coins": [ { "tier": "100_mangos", "count": { "min": 1, "max": 3 }, "chance": 0.5 } ],
   "bags":  [ { "bag": "ultimatemodadditions:common", "chance": 0.06 } ]
 }
 ```
@@ -275,11 +287,11 @@ Si hay `bag`, se ignora `item`.
 ### `coins`
 
 ```json
-{ "tier": "500", "count": { "min": 1, "max": 3 }, "chance": 0.5 }
+{ "tier": "100_mangos", "count": { "min": 1, "max": 3 }, "chance": 0.5 }
 ```
 
-`tier` es la denominación: `"10"`, `"20"`, `"50"`, `"100"`, `"200"`, `"500"`, `"1000"`, `"10000"`
-o `"20000"`. Se aceptan los nombres viejos `bronze`, `silver` y `gold`, que valen 10, 100 y 1000.
+`tier` es la denominación, como id de ítem (`"5_centavos"`, `"2_mangos"`, `"10_lucas"`). Se siguen aceptando
+los números viejos (`"500"`) y los nombres `bronze`, `silver`, `gold` y `platinum`.
 
 La cantidad final se multiplica por el `coin_multiplier` de la dificultad.
 
@@ -311,7 +323,7 @@ se apoya, y con eso su textura y su rareza.
   "announce": false,
   "open_sound": "ultimatemodadditions:loot_bag_open",
   "guaranteed": [
-    { "item": "ultimatemodadditions:coin_500", "count": { "min": 1, "max": 3 } }
+    { "item": "ultimatemodadditions:100_mangos", "count": { "min": 1, "max": 3 } }
   ],
   "entries": [
     { "item": "minecraft:diamond_block", "count": 1, "weight": 16 },
@@ -366,7 +378,7 @@ KubeJS.
     { "item": "minecraft:copper_ingot", "count": { "min": 2, "max": 6 }, "weight": 12 }
   ],
   "guaranteed": [
-    { "item": "ultimatemodadditions:coin_50", "count": 1 }
+    { "item": "ultimatemodadditions:50_mangos", "count": 1 }
   ],
   "replace": false
 }
@@ -423,8 +435,9 @@ Son las ofertas del **puesto de intercambio** (`ultimatemodadditions:exchange_st
 
 ### `price` y `cost`
 
-`price` se paga con **cualquier** mezcla de monedas y devuelve el vuelto. `cost` pide objetos
-exactos. Se pueden usar los dos a la vez.
+`price` es en mangos y se paga con **cualquier** mezcla de monedas y billetes, las billeteras del
+inventario y, con tu tarjeta de débito encima, tu cuenta del banco; devuelve el vuelto. `cost` pide
+objetos exactos. Se pueden usar los dos a la vez.
 
 ```json
 "cost": [ { "item": "minecraft:emerald", "count": 4 } ]
@@ -465,50 +478,341 @@ Para permitir o bloquear más cosas, editá esa etiqueta desde un datapack:
 
 ### La pantalla del puesto
 
-Clic derecho en el puesto para abrirlo. Clic en una fila compra una; con shift, ocho. Arriba a la
-derecha se ve cuánta plata llevás encima.
+El puesto abre la [tienda](#tienda) con su propia pantalla. Lo que se registra en `uma/trades/` sin objetos de
+`cost` (solo `price`) también aparece ahí, en la categoría que diga `category`. Las ofertas que piden
+objetos concretos no se pueden mostrar en la tienda, porque solo trabaja con plata.
+
+El puesto es un bloque de varias piezas: al colocarlo se llenan alrededor bloques invisibles que cubren
+toda la estructura (5×3 de planta y 3 de alto), así que apuntando a cualquier parte se ve el contorno y el
+clic derecho abre la tienda. Hace falta lugar libre para colocarlo, se rompe todo junto y suelta un solo
+ítem. Los puestos puestos antes de esta versión conservan la hitbox chica.
 
 ---
 
 ## Monedas
 
-Las denominaciones son las argentinas: **10, 20, 50, 100, 200, 500, 1000, 10000 y 20000**. Del 10
-al 500 son **mangos**, del 1000 al 20000 son **lucas**.
+La plata es argentina: **1 peso es 1 mango, y 1 luca son 1000 mangos**. Los saldos se muestran como
+"2338,47" (mangos con coma decimal y siempre dos decimales) y por dentro se guardan en centavos, así que las monedas de 25 y 50 centavos no
+necesitan decimales.
 
-| Item | Valor | Nombre |
+### Monedas y billetes
+
+| Ítem | Valor | Nombre |
 | --- | --- | --- |
-| `coin_10` | 10 | 10 mangos |
-| `coin_20` | 20 | 20 mangos |
-| `coin_50` | 50 | 50 mangos |
-| `coin_100` | 100 | 100 mangos |
-| `coin_200` | 200 | 200 mangos |
-| `coin_500` | 500 | 500 mangos |
-| `coin_1000` | 1000 | 1 luca |
-| `coin_10000` | 10000 | 10 lucas |
-| `coin_20000` | 20000 | 20 lucas |
+| `5_centavos`, `10_centavos`, `25_centavos`, `50_centavos` | 0,05, 0,10, 0,25, 0,50 | 5, 10, 25 y 50 centavos |
+| `2_pe`, `5_pe`, `10_pe` | 2, 5, 10 | 2, 5 y 10 pesos |
+| `2_mangos`, `5_mangos`, `10_mangos`, `20_mangos`, `50_mangos`, `100_mangos` | 2 a 100 | Billetes de 2 a 100 mangos |
+| `1_lucas`, `2_lucas`, `10_lucas`, `20_lucas` | 1000, 2000, 10000, 20000 | Billetes de 1, 2, 10 y 20 lucas |
 
-### Cómo funcionan
+Una moneda y un billete con el mismo número valen lo mismo. Pasale el mouse por encima para ver una
+imagen grande.
 
-No hay recetas de conversión. Se usan con una moneda en la mano:
+### Cómo se usan
 
-- **Clic derecho** junta toda la plata suelta del inventario y te la devuelve en la menor cantidad
-  de monedas posible, avisándote el total.
-- **Agachado + clic derecho** rompe una moneda en las denominaciones que le siguen para abajo.
+No hay recetas de conversión. Se usan con una en la mano:
 
-Las dos cosas funcionan estés apuntando a un bloque o al cielo.
+- **Clic derecho** junta toda la plata suelta del inventario en la menor cantidad de piezas y te dice
+  el total.
+- **Agachado + clic derecho** rompe una pieza en las denominaciones de abajo.
 
-El precio de una oferta del [puesto de intercambio](#intercambios) se paga con cualquier
-combinación y devuelve el vuelto solo.
+Funciona apuntando a un bloque o al cielo.
 
-### En los datapacks
+### Billetera
 
-Donde una regla de mob pida una denominación, se escribe como texto:
+Se craftea con cuero y un lingote de oro. Guarda un **saldo**, no huecos de ítems, así que aguanta hasta
+`[wallet] max_balance_mangos` (100 quintillones por defecto, en la escala larga del español). Clic
+derecho para abrirla: **Depositar todo** le pasa toda tu plata suelta y los botones de abajo sacan
+importes fijos como billetes y monedas. La billetera cuenta para todo lo que comprás; se gasta primero la
+plata suelta salvo que apagues `[wallet] loose_cash_first`. Si la abrís vacía dice "esta re seco xD".
+
+### Cajero y tarjeta de débito
+
+El **cajero** se craftea con hierro, vidrio y redstone. Tiene una ranura para tu **tarjeta de débito
+Visa**: la tarjeta es la llave de tu cuenta del banco y solo anda para quien se la emitieron
+(`[bank] card_bound_to_owner`). En el cajero podés depositar toda tu plata y tus billeteras, retirar
+el importe que escribas a mano (o con los botones −, + y ±) o pedir una tarjeta nueva (`[bank] card_price_mangos`, gratis por defecto).
+
+Las cuentas son por jugador y aguantan hasta `[bank] max_balance_mangos`. Con tu tarjeta en el
+inventario el [puesto de intercambio](#intercambios) puede cobrarte de la cuenta: `[bank]
+stall_card_mode` es `FALLBACK` (primero la plata suelta), `FIRST` u `OFF`. Sin plata, el puesto dice
+"estás re seco xD" en vez de 0.
+
+### De dónde sale la plata
+
+- **Mobs**: cada denominación se tira por separado, en cualquier parte del mundo: 70 % para 5 centavos
+  hasta 1 % para lucas. Cada probabilidad está en `[coins.chances]`, y `[coins]` tiene un multiplicador
+  global, uno para jefes y una lista negra de dimensiones.
+- **Cofres de botín** de cualquier mod, Lootr incluido, guardan una pieza con 0,01 % de probabilidad
+  (`[coins.chests]`).
+- **El Tío To Flashero**, un aldeano que trabaja en el puesto de intercambio, cambia monedas por billetes
+  y al revés. Su nombre, sus trades y los usos están en `[villager]`.
+- **Trabajos**, abajo.
+- **FTB Quests**, abajo.
+
+### Trabajos
+
+`/jobs` (o `/job`) abre la pantalla de trabajos. A la izquierda va tu skin, vestida con la armadura de cuero
+del color del oficio y con la herramienta del trabajo en la mano; arriba a la derecha, una grilla con el
+ícono de cada trabajo (un puntito verde marca los tuyos); abajo, dos pestañas: **Acciones** (qué paga cada
+cosa) y **Recompensas** (títulos y premios por nivel, en verde los ya logrados). Las flechas ← → pasan de un
+trabajo a otro.
+
+El mod trae diecisiete: minero, leñador, granjero, cazador, pescador, constructor, artesano, fundidor,
+explorador, criador, encantador, alquimista, excavador, armero, armadurero, cocinero y caminante del
+Nether. Por defecto un jugador tiene **un** trabajo (`[jobs] max_per_player`).
+
+Los trabajos son archivos, `uma/jobs/<id>.json`:
 
 ```json
-"coins": [ { "tier": "500", "count": { "min": 1, "max": 3 }, "chance": 0.5 } ]
+{
+  "name": "Minero",
+  "description": "Cobra por picar piedra y minerales.",
+  "icon": "minecraft:iron_pickaxe",
+  "max_level": 100,
+  "xp_base": 20000,
+  "xp_growth": 1.06,
+  "income_per_level": 0,
+  "titles": [ { "level": 1, "name": "Picapedrero" }, { "level": 25, "name": "Barretero" } ],
+  "rewards": [
+    { "level": 2, "money": 15.0 },
+    { "level": 5, "money": 16.22, "items": [ { "item": "minecraft:bread", "count": 16 } ] },
+    { "every": 10, "money": 100.0, "commands": [ "say %player% subió de nivel" ] }
+  ],
+  "actions": [
+    { "type": "break_block", "target": "#c:ores/diamond", "pay": 50.0, "xp": 25.0 }
+  ]
+}
 ```
 
-Se aceptan los nombres viejos `bronze`, `silver` y `gold`, que valen 10, 100 y 1000.
+| Campo | Qué hace |
+| --- | --- |
+| `name`, `description`, `icon` | Lo que muestra la pantalla (el ícono es un ítem) |
+| `max_level` | Nivel máximo, hasta 1.000.000 |
+| `xp_base`, `xp_growth` | La experiencia para el próximo nivel es `xp_base * [jobs] xp_needed_multiplier * xp_growth ^ (nivel - 1)`. Por defecto el nivel 2 pide 20.000 y cada nivel pide un 6 % más |
+| `income_per_level` | El pago de las acciones crece esta fracción por nivel. Por defecto es 0: pagar no depende del nivel |
+| `titles` | Nombre que se muestra a partir de cada nivel |
+| `rewards` | Premios al llegar a un nivel (`level`) o cada tantos niveles (`every`): `money`, `items` y `commands` (`%player%` es el jugador) |
+| `actions` | Qué paga. Gana la primera acción del trabajo que coincida |
+
+Por defecto el premio de plata arranca en 15 mangos al llegar al nivel 2 y crece un 4 % por nivel; hay premios
+de ítems en los niveles 5, 10, 25, 50, 75 y 100.
+
+Una acción tiene un `type`, un `target` (un id, un `#tag`, o vacío para cualquier cosa), `pay` en mangos,
+`xp`, y para cultivos `fully_grown`, que solo paga si el cultivo está maduro. Los tipos son
+`break_block`, `place_block`, `kill_entity`, `fish`, `craft`, `smelt`, `brew`, `enchant`, `breed`, `tame` y
+`explore` (chunks nuevos, sin `target`).
+
+`/jobs` tiene más cosas:
+
+```
+/jobs [browse | list | join <trabajo> | leave <trabajo> | leaveall]
+/jobs stats                    tus trabajos, nivel, ganado hoy y total
+/jobs info <trabajo>           qué paga y cuánto
+/jobs top <trabajo>            los mejores
+/jobs boost add <all|trabajo> [multiplicador] [minutos]
+/jobs boost clear <all|trabajo>
+/jobs boost list
+/jobs admin employ | fire | setlevel | addxp <jugador> <trabajo> [valor]
+```
+
+El **duplicador de experiencia** (`/jobs boost`, permiso 2) multiplica la experiencia de todos los trabajos
+(`all`) o de uno solo, para siempre o por unos minutos. Si hay uno para `all` y otro para un trabajo, se
+multiplican. Avisa a todos los jugadores.
+
+`[jobs]` en la config define adónde va el pago (`ACCOUNT` o `CASH`), los multiplicadores de ingreso,
+experiencia y dificultad de nivel, un tope de ganancia por día, las alertas de progreso (25 %, 50 % y 75 % por
+defecto), si los premios pueden ejecutar comandos, y si cuentan los jugadores en creativo y los mobs de spawner.
+Los trabajos y sus premios se generan con datagen; se pueden pisar con archivos de datapack o con KubeJS.
+
+### Renta de claims
+
+Con FTB Chunks y FTB Teams instalados, cada equipo que tiene claims paga renta cada
+`[rent] period_days` (días reales, o días del juego con `use_game_days`): un `base_price_mangos` fijo más
+`price_per_chunk_mangos` por cada chunk protegido, de la cuenta del dueño y después de los otros
+miembros. El primer período es gratis, se avisa `warn_days` antes, y un pago fallido abre un período de
+gracia de `grace_days` tras el cual se quitan todos los claims. La renta se pausa con el servidor
+apagado, y reclamar de nuevo después de un desalojo no da otro período gratis. `/rent` abre una pantalla
+con el estado y un botón de Pagar ahora.
+
+### Recompensa de FTB Quests
+
+FTB Quests recibe un tipo de recompensa nuevo, **Dinero**: una cantidad en mangos que se paga a la cuenta
+del banco del jugador, o como plata suelta si se apaga la opción.
+
+### En datapacks
+
+Donde una regla de mob pide una denominación, se escribe como texto:
+
+```json
+"coins": [ { "tier": "5_mangos", "count": { "min": 1, "max": 3 }, "chance": 0.5 } ]
+```
+
+Valen los ids de ítem (`10_lucas`). Se siguen aceptando los números viejos (`"500"`) y los nombres
+`bronze`, `silver`, `gold` y `platinum`. Los ítems viejos `coin_10` … `coin_20000` de mundos existentes
+pasan a la denominación nueva más cercana por valor.
+
+---
+
+## Tienda
+
+Hay una sola tienda con dos caras: `/shop` abre la pantalla **«Tiendita»** y el
+[puesto de intercambio](#intercambios) abre la misma pantalla con el cartel **«SHOP»**. Usan los mismos datos,
+así que lo que se agrega a una aparece en la otra.
+
+### Cómo se usa
+
+- Las flechas `<` `>` de arriba cambian de categoría; las de abajo y la rueda del mouse cambian de página.
+- **Clic izquierdo** compra 1 de lo que apuntes; con Shift, 64. **Clic derecho** vende 1; con Shift, todo lo que
+  tengas. Pasando el mouse sale el precio de compra y de venta.
+- Se paga de tu cuenta del banco (o con plata suelta si los bancos están apagados). Vender cobra una
+  comisión (`[shop] sell_commission_percent`, 3 % por defecto) salvo en las monedas y billetes.
+- Lo que no entra en el inventario va a **Entregas**; el botón lo retira.
+
+### Qué trae
+
+Diez categorías hechas a mano (Monedas, Básicos, Bloques, Comida, Materiales, Minerales, Mesas de trabajo,
+Decoración, Tecnología, y Combate y herramientas). Además:
+
+- **Completado automático**: todo ítem de vanilla que ninguna categoría lista se agrega a la que le
+  corresponde, con el precio calculado según lo que cuesta fabricarlo (`vanilla_fill`).
+- **Una zona por cada mod instalado**, con precios calculados de las recetas. FTB Quests queda limitado a
+  sus cajas de loot, pantallas y libro, y FTB Library no tiene zona.
+- Las ofertas de `uma/trades/` que solo piden plata.
+
+### Categorías y productos en datapack
+
+`data/<namespace>/uma/shop/<id>.json` define una categoría:
+
+```json
+{
+  "name": "Armas",
+  "icon": "minecraft:iron_sword",
+  "order": 10,
+  "items": [
+    { "item": "minecraft:iron_sword", "buy": 350.0, "sell": 35.0 },
+    { "item": "minecraft:diamond", "buy": 1200.0, "sell": 150.0, "taxed": false }
+  ]
+}
+```
+
+`name` puede ser una clave de traducción o texto común, `buy` y `sell` están en mangos (0 desactiva esa
+punta), y `taxed` en `false` evita la comisión. `item` es un id o un objeto con componentes.
+`data/<namespace>/uma/shop_additions/<id>.json` suma productos a una categoría que ya existe:
+
+```json
+{ "category": "ultimatemodadditions:food", "items": [ { "item": "minecraft:cake", "buy": 150.0, "sell": 15.0 } ] }
+```
+
+### KubeJS
+
+```js
+UMA.shopCategory('nadien_teaks:armas').name('Armas').icon('minecraft:iron_sword').order(10)
+  .item('minecraft:iron_sword', 350, 35).register()
+
+UMA.shopItems('nadien_teaks:extra').category('ultimatemodadditions:food')
+  .item('minecraft:cake', 150, 15).register()
+```
+
+### Editarla desde el juego
+
+`/shop admin` abre la pantalla completa, con buscador y orden, y un botón **Admin**:
+
+- **+ Zona** crea una zona con el nombre que escribiste en el buscador y el ítem de tu mano como ícono.
+- **Compra / Venta** y **+ Ítem en mano** agregan lo que tengas en la mano principal con esos precios.
+- **$** cambia los precios de un producto (una caja vacía deja ese precio igual), **x** lo quita, y **- Zona**
+  quita la zona.
+
+Los cambios quedan guardados en el mundo. `/shop reset` los deshace todos. Hacen falta los permisos
+[`uma.shop.add`, `uma.shop.remove` y `uma.shop.reset`](#permisos) (o ser op), y `[shop] admin_gui` apaga esta edición.
+
+### Configuración de la tienda
+
+Todo esto está en [`[shop]`](#shop-tienda-jobs-daily-y-villager).
+
+---
+
+## Recompensas diarias
+
+`/daily` abre una pantalla con tres marcos: **Diaria**, **Semanal** y **Mensual**. Se reclama con un clic en el
+marco o en el botón de abajo; después el botón cuenta cuánto falta.
+
+- **Diaria**: una vez por día real (la hora de reinicio se cambia con `[daily] reset_hour`). Lleva **racha**: si
+  faltás un día, vuelve a 1. Cada día de la racha da el premio siguiente de la lista y, al terminarla, vuelve a empezar.
+- **Semanal**: una vez por semana, de lunes a domingo.
+- **Mensual**: una vez por mes calendario.
+
+Al conectarte te avisa si tenés algo para reclamar.
+
+### Los premios
+
+`data/<namespace>/uma/daily/<id>.json`:
+
+```json
+{
+  "period": "daily",
+  "rewards": [
+    { "money": 10.0 },
+    { "money": 20.0, "items": [ { "item": "minecraft:bread", "count": 8 } ] }
+  ]
+}
+```
+
+`period` es `daily`, `weekly` o `monthly`. Cada entrada puede dar `money` (en mangos), `items` y `commands`.
+Todos los archivos del mismo período se juntan en una sola lista. Con KubeJS:
+
+```js
+UMA.dailyReward('nadien_teaks:extra').period('weekly').reward(50).item('minecraft:diamond', 1).register()
+```
+
+### Premios con ítems de los mods
+
+Cada mod instalado suma una entrada a las tres listas, con un ítem suyo que **cambia cada día, semana o mes**.
+Solo se usan ítems que tienen receta, que no son de creativo ni de operador, y que cuestan menos que el tope
+del período (`mod_bonus_daily_mangos`, `mod_bonus_weekly_mangos`, `mod_bonus_monthly_mangos`). En la diaria entran
+en el ciclo de la racha; la semanal y la mensual dan el premio base y, además, el de un mod que va rotando.
+Además hay un **bono** aparte: cada mod tiene un `mod_bonus_chance_percent` (1 % por defecto) de dar uno de sus
+ítems en cada reclamo. `mod_entries` y `mod_bonus` los apagan.
+
+### Configurarlas desde el juego
+
+`/daily config` abre una pantalla para quien tenga op o el permiso [`uma.daily.config`](#permisos): el bono de
+mods (encendido, porcentaje y topes), la hora de reinicio y el aviso al entrar a la izquierda; a la derecha, por
+período, la lista de premios con `+ Fila`, `- Fila`, el monto, `+ Mano` (suma el ítem de tu mano) y `Sin ítems`.
+Los ajustes se guardan en el TOML y los premios editados en el mundo. Una vez editada, la lista de un período
+queda fija y deja de sumar los ítems de los mods hasta que se restaure.
+
+Otros comandos: `/daily claim [daily|weekly|monthly]` reclama por chat, `/daily reset` restablece los premios a
+los originales (pide op o el permiso) y `/daily resetplayer <jugador>` (permiso 2) reinicia los reclamos de alguien.
+
+---
+
+## Cuenta del equipo
+
+Con FTB Chunks y FTB Teams, cada equipo creado (party) tiene una cuenta compartida que solo ven y usan sus
+miembros:
+
+```
+/money team balance
+/money team deposit <importe>      (también /money pay team <importe>)
+/money team withdraw <importe>
+```
+
+Depositar lo puede hacer cualquier miembro; retirar pide el rango `[team_bank] withdraw_rank` (oficial por
+defecto). Con `pays_rent` activo, la [renta de claims](#renta-de-claims) se cobra primero de esta cuenta.
+
+---
+
+## Permisos
+
+Funcionan con LuckPerms, FTB Ranks o cualquier mod que use la API de permisos de NeoForge. Sin ninguno, alcanza
+con ser op (permiso 2).
+
+| Nodo | Para qué |
+| --- | --- |
+| `uma.shop.add` | Agregar zonas y productos desde la pantalla de la tienda |
+| `uma.shop.remove` | Quitar zonas y productos |
+| `uma.shop.reset` | `/shop reset` |
+| `uma.daily.config` | `/daily config` y `/daily reset` |
 
 ---
 
@@ -670,12 +974,12 @@ UMA.lootBag('nadien_teaks:mitica')
   .name('Bolsa mitica')
   .tier('mythic')
   .rolls(5, 7)
-  .guaranteed('ultimatemodadditions:coin_10000', 1)
+  .guaranteed('ultimatemodadditions:10_lucas', 1)
   .entry('minecraft:netherite_block', 1, 2, 10)
   .register()
 ```
 
-### Los cinco builders
+### Los builders
 
 | Builder | Equivale a |
 | --- | --- |
@@ -684,6 +988,9 @@ UMA.lootBag('nadien_teaks:mitica')
 | `UMA.lootBag(id)` | `uma/loot_bags/` |
 | `UMA.bagDrop(id)` | `uma/loot_bag_additions/` |
 | `UMA.trade(id)` | `uma/trades/` |
+| `UMA.shopCategory(id)` | `uma/shop/` |
+| `UMA.shopItems(id)` | `uma/shop_additions/` |
+| `UMA.dailyReward(id)` | `uma/daily/` |
 
 ### `UMA.difficulty(id)`
 
@@ -736,7 +1043,7 @@ UMA.lootBag('nadien_teaks:mitica')
   .announce(true)
   .openSound('ultimatemodadditions:loot_bag_open')
   .sortOrder(40)
-  .guaranteed('ultimatemodadditions:coin_10000', 1)
+  .guaranteed('ultimatemodadditions:10_lucas', 1)
   .entry('minecraft:netherite_block', 1, 2, 10)
   .bagEntry('ultimatemodadditions:enchantment', 5)
   .lootTableEntry('minecraft:chests/end_city_treasure', 0.5, 3)
@@ -758,7 +1065,7 @@ UMA.bagDrop('nadien_teaks:cobre_en_todas')
 
 UMA.bagDrop('nadien_teaks:extra_legendaria')
   .bag('ultimatemodadditions:legendary')
-  .guaranteed('ultimatemodadditions:coin_20000', 1)
+  .guaranteed('ultimatemodadditions:20_lucas', 1)
   .register()
 
 UMA.bagDrop('nadien_teaks:solo_altas')
@@ -785,6 +1092,21 @@ UMA.trade('nadien_teaks:mitica')
 
 `result(item)` / `result(item, cantidad)` para objetos, `resultBag(id)` para bolsas. `price` es
 dinero y se paga con cualquier combinación de monedas, con vuelto.
+
+### `UMA.shopCategory(id)`, `UMA.shopItems(id)` y `UMA.dailyReward(id)`
+
+```js
+UMA.shopCategory('nadien_teaks:armas').name('Armas').icon('minecraft:iron_sword').order(10)
+  .item('minecraft:iron_sword', 350, 35).register()
+
+UMA.shopItems('nadien_teaks:extra').category('ultimatemodadditions:food')
+  .item('minecraft:cake', 150, 15).register()
+
+UMA.dailyReward('nadien_teaks:extra').period('monthly').reward(500).item('minecraft:diamond', 4).register()
+```
+
+`item(id, compra, venta)` en las de tienda, y `reward(monto)` abre una entrada nueva a la que `item(id, cantidad)`
+le va sumando objetos.
 
 ### Escapes para casos raros
 
@@ -843,7 +1165,15 @@ descarta sin romper el resto.
 /uma spawners list | place | clear
 /uma difficulty get | list | set <id>
 /uma bag <jugadores> <bolsa> [cantidad]
+/money balance | pay | give | take | set
+/money team balance | deposit | withdraw
+/shop [admin | reset]
+/jobs (o /job) [browse | list | join | leave | leaveall | stats | info | top | boost | admin]
+/daily [claim | config | reset | resetplayer]
+/rent [status | pay | extend | reset]
 ```
+
+Todos estos comandos viven también bajo `/uma` (por ejemplo `/uma shop`).
 
 ### `tps`
 
@@ -883,6 +1213,44 @@ la que usan las reglas de mob que no declaran una propia. `set` pide permiso 2.
 ### `bag`
 
 Entrega bolsas por id. Pide permiso 2.
+
+### `/money`
+
+Cuentas del banco. Los importes son en mangos, con decimales opcionales; el sufijo `l` son lucas, así
+que `1.5l` son 1500 mangos.
+
+```
+/money balance [jugador]
+/money pay <jugador> <importe>
+/money give <jugadores> <importe>
+/money take <jugadores> <importe>
+/money set <jugadores> <importe>
+```
+
+`balance` de otro jugador, `give`, `take` y `set` piden permiso nivel 2.
+
+### `/shop`
+
+Abre la [tienda](#tienda) (pantalla «Tiendita») desde cualquier lado. El nivel de permiso y si hay que
+estar al lado de un puesto están en `[shop]`. `/shop admin` abre la pantalla completa para editarla y
+`/shop reset` deshace lo editado; ver [Permisos](#permisos).
+
+### `/jobs`
+
+Abre la pantalla de trabajos (`/job` es lo mismo). `list` y `browse` los muestran, `join` y `leave` lo hacen a
+mano, `stats` muestra tu progreso, `info` qué paga cada trabajo, `top` el ranking, y `boost` y `admin` (permiso 2)
+son del duplicador de experiencia y de administración. Ver [Trabajos](#trabajos).
+
+### `/daily`
+
+Abre las [recompensas diarias](#recompensas-diarias). `claim` reclama por chat, `config` abre la pantalla de
+configuración, `reset` restablece los premios y `resetplayer` reinicia los reclamos de un jugador.
+
+### `/rent`
+
+Con FTB Chunks y FTB Teams. Abre la pantalla de renta de claims. `/rent status` la muestra en el chat,
+`/rent pay` paga un período ahora, y `/rent extend <jugador> <días>` y `/rent reset <jugador>` (permiso
+nivel 2) cambian el estado de un equipo.
 
 ---
 
@@ -933,10 +1301,99 @@ Ver [Coliseo](#generadores-de-la-arena).
 
 Activa el escalado, si sólo aplica dentro del coliseo, multiplicadores globales y tope de vida.
 
-### `[coins]` y `[loot_bags]`
+### `[coins]`
 
-Activan cada sistema, si sólo funcionan dentro del coliseo, probabilidad y cantidades base, y si
-sólo cuentan las muertes hechas por un jugador.
+| Opción | Por defecto | Qué hace |
+| --- | --- | --- |
+| `enabled` | true | Los mobs sueltan monedas y billetes |
+| `only_in_coliseum`, `only_from_player_kills` | false | Acotan dónde caen |
+| `show_preview_tooltip` | true | Imagen grande al pasar el mouse por la plata, la billetera y la tarjeta |
+| `chance_multiplier`, `boss_chance_multiplier` | 1.0 | Multiplican todas las probabilidades de abajo (tope 1.0) |
+| `max_count_per_denomination` | 1 | Cuántas de una denominación suelta una tirada exitosa |
+| `dimension_blacklist` | vacía | Dimensiones donde los mobs no sueltan plata |
+
+`[coins.chances]` tiene una probabilidad por denominación (`5_centavos` … `20_lucas`), y `[coins.chests]`
+tiene `enabled`, `chance` (0.0001), `min_count`, `max_count`, y `table_blacklist` y `table_whitelist`,
+listas de expresiones regulares sobre el id de la tabla de botín.
+
+### `[wallet]`
+
+| Opción | Por defecto | Qué hace |
+| --- | --- | --- |
+| `max_balance_mangos` | 100 quintillones | Lo máximo que aguanta una billetera, solo dígitos |
+| `withdraw_amounts_mangos` | 10 … 1000000 | Botones de retiro |
+| `max_withdraw_mangos` | 100000000 | Lo máximo que entrega un retiro |
+| `loose_cash_first` | true | Gastar la plata suelta antes que el saldo de las billeteras |
+| `max_wallets_counted` | 4 | Cuántas billeteras cuentan para el saldo |
+
+### `[bank]`
+
+| Opción | Por defecto | Qué hace |
+| --- | --- | --- |
+| `enabled` | true | Cajeros, tarjetas y cuentas |
+| `max_balance_mangos` | 100 quintillones | Lo máximo que aguanta una cuenta |
+| `card_bound_to_owner` | true | La tarjeta solo anda para su dueño |
+| `card_price_mangos` | 0 | Precio de una tarjeta nueva |
+| `stall_card_mode` | `FALLBACK` | `OFF`, `FALLBACK` o `FIRST` |
+| `withdraw_amounts_mangos` | 10 … 1000000 | Botones de retiro del cajero |
+
+### `[rent]`
+
+| Opción | Por defecto | Qué hace |
+| --- | --- | --- |
+| `enabled` | true | Cobrar renta de claims |
+| `period_days`, `use_game_days` | 7, false | Días entre pagos, reales o del juego |
+| `first_period_free` | true | El primer período de un equipo nuevo no cuesta |
+| `base_price_mangos`, `price_per_chunk_mangos` | 0, 100 | El precio de un período |
+| `grace_days`, `warn_days` | 1.0, 1.0 | Tiempo para pagar tras un fallo, y aviso antes del vencimiento |
+| `charge_members` | true | Cobrar a los otros miembros si el dueño no alcanza |
+| `skip_server_teams` | true | No cobrar nunca a los equipos de servidor |
+| `check_interval_seconds` | 60 | Segundos entre chequeos |
+
+### `[shop]`, `[jobs]`, `[daily]`, `[team_bank]` y `[villager]`
+
+`[shop]`:
+
+| Opción | Por defecto | Qué hace |
+| --- | --- | --- |
+| `enabled` | true | Activa la tienda (la que abren `/shop` y el puesto) |
+| `permission_level` | 0 | Permiso para usar `/shop` |
+| `require_stall_nearby`, `stall_radius` | false, 8 | Obligar a estar cerca de un puesto |
+| `sell_commission_percent` | 3.0 | Comisión de las ventas que no son libres de comisión |
+| `max_amount` | 2304 | Lo máximo que compra o vende un clic |
+| `admin_gui` | true | Permite editar la tienda con los permisos `uma.shop.*` |
+| `mod_zones` | true | Una zona por cada mod instalado |
+| `mod_zone_blacklist` | minecraft, neoforge, ultimatemodadditions, ftblibrary | Mods sin zona |
+| `mod_zone_filters` | `ftbquests=(loot\|screen\|book)` | Limita una zona a los ítems cuyo id coincide con la regex (`modid=regex`) |
+| `mod_zone_markup`, `mod_zone_sell_ratio` | 1.3, 0.1 | Compra = costo de fabricación × markup; venta = compra × ratio |
+| `mod_zone_max_items` | 400 | Ítems por zona |
+| `vanilla_fill` | true | Completar las categorías con lo de vanilla que falte |
+| `vanilla_fill_markup`, `vanilla_fill_sell_ratio` | 1.2, 0.1 | Igual que arriba, para vanilla |
+
+`[jobs]`: `enabled`, `max_per_player` (1), `income_multiplier`, `xp_multiplier`, `xp_needed_multiplier` (1.0),
+`pay_to` (`ACCOUNT` o `CASH`), `show_income`, `ignore_creative`, `ignore_spawner_mobs`,
+`daily_income_limit_mangos` (0 = sin tope), `top_size` (10), `explore_chunk_limit` (20000),
+`progress_alerts` (25, 50, 75) y `reward_commands` (true).
+
+`[daily]`: `enabled`, `reset_hour` (0), `pay_to`, `reward_commands`, `notify_on_login`, `mod_entries` (true),
+`mod_bonus` (true), `mod_bonus_chance_percent` (1.0), y los topes `mod_bonus_daily_mangos` (30),
+`mod_bonus_weekly_mangos` (200) y `mod_bonus_monthly_mangos` (1000).
+
+`[team_bank]`: `enabled`, `party_only` (solo equipos creados), `withdraw_rank` (`MEMBER`, `OFFICER` u
+`OWNER`) y `pays_rent`.
+
+`[villager]`: `enabled`, `name`, `scale`, `max_uses`, `villager_xp`, y `trades`, una lista de cambios
+`"<cantidad>x<id>=<cantidad>x<id>"` entre denominaciones. El cambista (**El Tío To Flashero**) muestra
+**todas** sus ofertas desde el primer nivel. Se consigue con el huevo `flashero_spawn_egg` o poniendo un puesto de
+intercambio junto a un aldeano sin trabajo; con la ropa dorada propia.
+
+Los textos de cada pantalla, las categorías de la tienda, los trabajos y los premios diarios se generan con
+datagen (`runData`); para cambiarlos sin recompilar se pisan con archivos de datapack o con KubeJS.
+
+### `[loot_bags]`
+
+Activa las bolsas, si solo caen dentro del coliseo o solo por muertes de un jugador, y la probabilidad de
+que una bolsa caiga directamente.
 
 ---
 
@@ -991,7 +1448,7 @@ Va en `config/openloader/data/nadien_teaks/` con
       "looting_bonus": 0.05 }
   ],
   "coins": [
-    { "tier": "1000", "count": 1, "chance": 0.35 }
+    { "tier": "1_lucas", "count": 1, "chance": 0.35 }
   ],
   "bags": [
     { "bag": "nadien_teaks:premio_jefe", "chance": 0.05 }
@@ -1012,7 +1469,7 @@ Va en `config/openloader/data/nadien_teaks/` con
   "announce": true,
   "open_sound": "ultimatemodadditions:loot_bag_open",
   "guaranteed": [
-    { "item": "ultimatemodadditions:coin_20000", "count": { "min": 1, "max": 2 } }
+    { "item": "ultimatemodadditions:20_lucas", "count": { "min": 1, "max": 2 } }
   ],
   "entries": [
     { "item": "minecraft:netherite_ingot", "count": { "min": 1, "max": 2 }, "weight": 10 },
@@ -1071,7 +1528,7 @@ UMA.lootBag('nadien_teaks:premio_jefe')
   .rolls(3, 5)
   .uniqueRolls(true)
   .announce(true)
-  .guaranteed('ultimatemodadditions:coin_20000', 1, 2)
+  .guaranteed('ultimatemodadditions:20_lucas', 1, 2)
   .entry('minecraft:netherite_ingot', 1, 2, 10)
   .entry('minecraft:elytra', 2)
   .bagEntry('ultimatemodadditions:enchantment', 6)
