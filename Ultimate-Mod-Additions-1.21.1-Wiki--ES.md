@@ -2,8 +2,6 @@
 
 NeoForge 21.1.240 · Minecraft 1.21.1 · modid `ultimatemodadditions`
 
-In English: [Ultimate-Mod-Additions-EN.md](Ultimate-Mod-Additions-EN.md)
-
 Todo el contenido del mod se define en JSON y, si KubeJS está instalado, también por script.
 Nada está grabado en el código: dificultades, drops, bolsas e intercambios se cambian desde un
 datapack sin recompilar nada.
@@ -21,10 +19,12 @@ el namespace, sólo la carpeta.
 | [Bolsas de botín](#bolsas-de-botín) | `uma/loot_bags` y `uma/loot_bag_additions` |
 | [Intercambios](#intercambios) | `uma/trades` — el puesto de intercambio |
 | [Monedas](#monedas) | Monedas, billetes, la billetera, el cajero, los trabajos y la renta de claims |
-| [Tienda](#tienda) | `/shop`, el puesto de intercambio, zonas por mod y cómo editarla |
-| [Recompensas diarias](#recompensas-diarias) | `/daily` — diaria, semanal y mensual |
-| [Cuenta del equipo](#cuenta-del-equipo) | `/money team` con FTB Teams |
+| [Tienda](#tienda) | `/uma shop`, el puesto de intercambio, zonas por mod y cómo editarla |
+| [Recompensas diarias](#recompensas-diarias) | `/uma daily` — diaria, semanal y mensual |
+| [Cuenta del equipo](#cuenta-del-equipo) | `/uma money team` con FTB Teams |
 | [Permisos](#permisos) | Nodos para LuckPerms y FTB Ranks |
+| [Baneo de ítems](#baneo-de-ítems) | `bans.json5`, `/uma ban` y qué pasa con un ítem prohibido |
+| [Eventos](#eventos) | Abeja cargada, jefe periódico, NPCs con misiones, dinero inicial y aviso de misiones |
 | [Coliseo](#coliseo) | La dimensión, el anfiteatro, el portal y la llave |
 | [KubeJS](#kubejs) | El binding `UMA` y todos sus métodos |
 | [Comandos](#comandos) | `/uma` y `/ums` |
@@ -551,7 +551,7 @@ stall_card_mode` es `FALLBACK` (primero la plata suelta), `FIRST` u `OFF`. Sin p
 
 ### Trabajos
 
-`/jobs` (o `/job`) abre la pantalla de trabajos. A la izquierda va tu skin, vestida con la armadura de cuero
+`/uma jobs` abre la pantalla de trabajos. A la izquierda va tu skin, vestida con la armadura de cuero
 del color del oficio y con la herramienta del trabajo en la mano; arriba a la derecha, una grilla con el
 ícono de cada trabajo (un puntito verde marca los tuyos); abajo, dos pestañas: **Acciones** (qué paga cada
 cosa) y **Recompensas** (títulos y premios por nivel, en verde los ya logrados). Las flechas ← → pasan de un
@@ -602,20 +602,20 @@ Una acción tiene un `type`, un `target` (un id, un `#tag`, o vacío para cualqu
 `break_block`, `place_block`, `kill_entity`, `fish`, `craft`, `smelt`, `brew`, `enchant`, `breed`, `tame` y
 `explore` (chunks nuevos, sin `target`).
 
-`/jobs` tiene más cosas:
+`/uma jobs` tiene más cosas:
 
 ```
-/jobs [browse | list | join <trabajo> | leave <trabajo> | leaveall]
-/jobs stats                    tus trabajos, nivel, ganado hoy y total
-/jobs info <trabajo>           qué paga y cuánto
-/jobs top <trabajo>            los mejores
-/jobs boost add <all|trabajo> [multiplicador] [minutos]
-/jobs boost clear <all|trabajo>
-/jobs boost list
-/jobs admin employ | fire | setlevel | addxp <jugador> <trabajo> [valor]
+/uma jobs [browse | list | join <trabajo> | leave <trabajo> | leaveall]
+/uma jobs stats                    tus trabajos, nivel, ganado hoy y total
+/uma jobs info <trabajo>           qué paga y cuánto
+/uma jobs top <trabajo>            los mejores
+/uma jobs boost add <all|trabajo> [multiplicador] [minutos]
+/uma jobs boost clear <all|trabajo>
+/uma jobs boost list
+/uma jobs admin employ | fire | setlevel | addxp <jugador> <trabajo> [valor]
 ```
 
-El **duplicador de experiencia** (`/jobs boost`, permiso 2) multiplica la experiencia de todos los trabajos
+El **duplicador de experiencia** (`/uma jobs boost`, permiso 2) multiplica la experiencia de todos los trabajos
 (`all`) o de uno solo, para siempre o por unos minutos. Si hay uno para `all` y otro para un trabajo, se
 multiplican. Avisa a todos los jugadores.
 
@@ -631,7 +631,7 @@ Con FTB Chunks y FTB Teams instalados, cada equipo que tiene claims paga renta c
 `price_per_chunk_mangos` por cada chunk protegido, de la cuenta del dueño y después de los otros
 miembros. El primer período es gratis, se avisa `warn_days` antes, y un pago fallido abre un período de
 gracia de `grace_days` tras el cual se quitan todos los claims. La renta se pausa con el servidor
-apagado, y reclamar de nuevo después de un desalojo no da otro período gratis. `/rent` abre una pantalla
+apagado, y reclamar de nuevo después de un desalojo no da otro período gratis. `/uma rent` abre una pantalla
 con el estado y un botón de Pagar ahora.
 
 ### Recompensa de FTB Quests
@@ -655,7 +655,7 @@ pasan a la denominación nueva más cercana por valor.
 
 ## Tienda
 
-Hay una sola tienda con dos caras: `/shop` abre la pantalla **«Tiendita»** y el
+Hay una sola tienda con dos caras: `/uma shop` abre la pantalla **«Tiendita»** y el
 [puesto de intercambio](#intercambios) abre la misma pantalla con el cartel **«SHOP»**. Usan los mismos datos,
 así que lo que se agrega a una aparece en la otra.
 
@@ -674,9 +674,17 @@ Diez categorías hechas a mano (Monedas, Básicos, Bloques, Comida, Materiales, 
 Decoración, Tecnología, y Combate y herramientas). Además:
 
 - **Completado automático**: todo ítem de vanilla que ninguna categoría lista se agrega a la que le
-  corresponde, con el precio calculado según lo que cuesta fabricarlo (`vanilla_fill`).
+  corresponde (se decide por la pestaña del modo creativo donde vive el ítem), con el precio calculado según lo
+  que cuesta fabricarlo (`vanilla_fill`).
 - **Una zona por cada mod instalado**, con precios calculados de las recetas. FTB Quests queda limitado a
   sus cajas de loot, pantallas y libro, y FTB Library no tiene zona.
+- Lo que se agrega solo (el completado y las zonas de mods) **tiene que tener receta**, no puede ser un ítem
+  de creativo (bloques de operador, huevos) y no cuenta lo que existe solo por KubeJS: las recetas con id del
+  espacio `kubejs` no valen como receta y los ítems de `kubejs` no tienen zona
+  (`generated_ignored_namespaces`).
+- **Todos los precios de compra se multiplican por `price_multiplier`** (10 por defecto) menos los de monedas
+  y billetes; `sell_multiplier` hace lo mismo con la venta. Los precios que fijás a mano en la pantalla no se
+  tocan.
 - Las ofertas de `uma/trades/` que solo piden plata.
 
 ### Categorías y productos en datapack
@@ -715,14 +723,14 @@ UMA.shopItems('nadien_teaks:extra').category('ultimatemodadditions:food')
 
 ### Editarla desde el juego
 
-`/shop admin` abre la pantalla completa, con buscador y orden, y un botón **Admin**:
+`/uma shop admin` abre la pantalla completa, con buscador y orden, y un botón **Admin**:
 
 - **+ Zona** crea una zona con el nombre que escribiste en el buscador y el ítem de tu mano como ícono.
 - **Compra / Venta** y **+ Ítem en mano** agregan lo que tengas en la mano principal con esos precios.
 - **$** cambia los precios de un producto (una caja vacía deja ese precio igual), **x** lo quita, y **- Zona**
   quita la zona.
 
-Los cambios quedan guardados en el mundo. `/shop reset` los deshace todos. Hacen falta los permisos
+Los cambios quedan guardados en el mundo. `/uma shop reset` los deshace todos. Hacen falta los permisos
 [`uma.shop.add`, `uma.shop.remove` y `uma.shop.reset`](#permisos) (o ser op), y `[shop] admin_gui` apaga esta edición.
 
 ### Configuración de la tienda
@@ -733,7 +741,7 @@ Todo esto está en [`[shop]`](#shop-tienda-jobs-daily-y-villager).
 
 ## Recompensas diarias
 
-`/daily` abre una pantalla con tres marcos: **Diaria**, **Semanal** y **Mensual**. Se reclama con un clic en el
+`/uma daily` abre una pantalla con tres marcos: **Diaria**, **Semanal** y **Mensual**. Se reclama con un clic en el
 marco o en el botón de abajo; después el botón cuenta cuánto falta.
 
 - **Diaria**: una vez por día real (la hora de reinicio se cambia con `[daily] reset_hour`). Lleva **racha**: si
@@ -775,14 +783,14 @@ Además hay un **bono** aparte: cada mod tiene un `mod_bonus_chance_percent` (1 
 
 ### Configurarlas desde el juego
 
-`/daily config` abre una pantalla para quien tenga op o el permiso [`uma.daily.config`](#permisos): el bono de
+`/uma daily config` abre una pantalla para quien tenga op o el permiso [`uma.daily.config`](#permisos): el bono de
 mods (encendido, porcentaje y topes), la hora de reinicio y el aviso al entrar a la izquierda; a la derecha, por
 período, la lista de premios con `+ Fila`, `- Fila`, el monto, `+ Mano` (suma el ítem de tu mano) y `Sin ítems`.
 Los ajustes se guardan en el TOML y los premios editados en el mundo. Una vez editada, la lista de un período
 queda fija y deja de sumar los ítems de los mods hasta que se restaure.
 
-Otros comandos: `/daily claim [daily|weekly|monthly]` reclama por chat, `/daily reset` restablece los premios a
-los originales (pide op o el permiso) y `/daily resetplayer <jugador>` (permiso 2) reinicia los reclamos de alguien.
+Otros comandos: `/uma daily claim [daily|weekly|monthly]` reclama por chat, `/uma daily reset` restablece los premios a
+los originales (pide op o el permiso) y `/uma daily resetplayer <jugador>` (permiso 2) reinicia los reclamos de alguien.
 
 ---
 
@@ -792,9 +800,9 @@ Con FTB Chunks y FTB Teams, cada equipo creado (party) tiene una cuenta comparti
 miembros:
 
 ```
-/money team balance
-/money team deposit <importe>      (también /money pay team <importe>)
-/money team withdraw <importe>
+/uma money team balance
+/uma money team deposit <importe>      (también /uma money pay team <importe>)
+/uma money team withdraw <importe>
 ```
 
 Depositar lo puede hacer cualquier miembro; retirar pide el rango `[team_bank] withdraw_rank` (oficial por
@@ -811,8 +819,111 @@ con ser op (permiso 2).
 | --- | --- |
 | `uma.shop.add` | Agregar zonas y productos desde la pantalla de la tienda |
 | `uma.shop.remove` | Quitar zonas y productos |
-| `uma.shop.reset` | `/shop reset` |
-| `uma.daily.config` | `/daily config` y `/daily reset` |
+| `uma.shop.reset` | `/uma shop reset` |
+| `uma.daily.config` | `/uma daily config` y `/uma daily reset` |
+
+---
+
+## Baneo de ítems
+
+Los ítems prohibidos no se pueden craftear, tener en el inventario, tirar, equipar ni colocar. Se configuran en
+`config/ultimatemodadditions/bans.json5` (se crea sola y se relee cuando cambia, sin reiniciar):
+
+```json5
+{
+  enabled: true,
+  remove_recipes: true,
+  scan_interval_ticks: 10,
+  notify_cooldown_ticks: 40,
+  banned: ["minecraft:tnt_minecart"],
+  disabled: ["avaritia:neutron_collector"],
+  rules: [
+    { item: "minecraft:elytra", modes: ["equip"], message: "Nada de volar" }
+  ]
+}
+```
+
+| Campo | Qué hace |
+| --- | --- |
+| `banned` | Ítems prohibidos en todos los modos; se muestran como BANEADO |
+| `disabled` | Igual, pero se muestran como DESHABILITADO (ítems sin receta en el pack) |
+| `rules` | Prohibición solo para algunos modos: `craft`, `pickup`, `drop`, `equip`, `place` o `all`, con un `message` opcional |
+| `remove_recipes` | Saca del juego las recetas de los ítems con el modo `craft` |
+| `scan_interval_ticks` | Cada cuántos ticks se revisa el inventario de cada jugador |
+
+Qué pasa con un ítem prohibido:
+
+- Se le saca al jugador del inventario y aparece un aviso (`[Baneado]`) con el motivo.
+- No se craftea: se le sacan las recetas al recargar (también se esconde de JEI).
+- Con el modo `drop` el ítem no se puede tirar (vuelve al inventario) y con `place` no se puede colocar.
+- En el cliente el tooltip cambia el nombre a BANEADO y explica la regla.
+
+Los operadores también banean en el juego, y eso se guarda en el mundo:
+
+```
+/uma ban add all|craft|pickup|drop|equip|place [ítem] [mensaje]
+/uma ban remove <ítem>
+/uma ban list
+```
+
+Sin ítem, `add` banea el de la mano. Para que además pierda la receta hay que ponerlo en `bans.json5` (o con
+`UMA.ban` de KubeJS) y hacer `/reload`.
+
+---
+
+## Eventos
+
+Cuatro eventos con su propio archivo JSON5 en `config/ultimatemodadditions/`. Todos se crean solos con valores
+por defecto, se releen cuando cambian y se pueden pisar desde KubeJS con `UMA.config('<archivo>', {...})`.
+Cada evento se prende y se apaga en el mundo con `/uma event <evento> status true|false`.
+
+| Evento | Archivo | Qué hace |
+| --- | --- | --- |
+| `bee` | `bee.json5` | Una **abeja cargada** aparece sola cerca de los jugadores (o se invoca agachado con un bloque de panal, o con `/uma event bee spawn`) y suelta objetos al azar durante unas rondas. Al irse suelta monedas |
+| `boss` | `periodic_boss.json5` | De vez en cuando aparece un **jefe** (vanilla o de un mod) potenciado x5, x10 o x20, con habilidades únicas, y un aviso con coordenadas y dimensión. Suelta un premio al morir |
+| `npc_missions` | `npc_missions.json5` | **NPCs** sin IA y con nombre aparecen delante de los jugadores con una misión de entrega de nivel fácil, difícil, ultra o hardcore. Se entrega con clic derecho y paga al completarla |
+| `welcome` | `welcome.json5` | **Dinero inicial** (2500 mangos la primera vez que entra cada jugador) y **aviso de misiones** de FTB Quests al entrar |
+
+### Abeja cargada
+
+`wait_ticks` es el tiempo entre dos drops y `rounds_min`/`rounds_max` cuántas veces suelta. `items` es la lista
+de la que sale cada drop (los repetidos pesan más, `"2x mod:item"` suelta dos y `"mod:item[componentes]"`
+conserva componentes); con `rare_chance` el drop sale de `rare_items`. `excluded` nunca suelta, `coins` define las
+monedas finales (de `min` a `max`), `manual_drops` son drops extra y `only_manual` hace que solo suelte eso. El
+bloque `spawn` controla la aparición sola (`chance` por revisión, `player_cooldown_ticks` de descanso por jugador).
+
+### Jefe periódico
+
+`check_ticks`, `chance`, `min_days_between` y `first_day` controlan cuándo aparece. El jefe sale de las etiquetas
+de `boss_tags` más `extra_bosses`, menos `excluded_bosses`. Cada nivel de `levels` (5, 10, 20) multiplica su vida
+(hasta `max_health_cap`; lo que falta se compensa reduciendo el daño que recibe) y le da la cantidad de habilidades
+de `abilities_per_level`. Las habilidades son `lightning`, `minions`, `shockwave`, `regeneration`, `shield`,
+`fire_rain` y `wither_aura`, cada una con `enabled` y `every_ticks`. `rewards` funciona como la abeja, con
+`tries` por nivel y `levels` en cada drop manual. El loot normal del jefe no cae.
+
+### NPCs con misiones
+
+`levels` tiene `easy`, `hard`, `ultra` y `hardcore`, cada uno con `name`, `color`, `weight` (probabilidad relativa),
+`deliveries` y `prizes` (`[ítem, mínimo, máximo]`), `prize_count` y `xp`. `mobs` son las entidades que se usan de
+cuerpo (las que no existen se saltan), `dimensions` dónde aparecen y `spawn_period_ticks` cada cuánto.
+
+### Bienvenida
+
+`starting_money` ingresa `mangos` en la cuenta la primera vez; cambiar `key` lo vuelve a dar a todos.
+`quest_notice` recuerda abrir el libro de misiones (solo con FTB Quests si `only_with_ftb_quests` es true); los
+textos vacíos usan los traducidos del mod.
+
+### Valores por defecto
+
+| Archivo | Valores |
+| --- | --- |
+| `bee.json5` | Suelta cada 60 ticks, de 5 a 12 rondas, 1 % de ítem raro, de 1 a 5 monedas al irse. Aparece sola: revisa cada 1200 ticks, 15 % por jugador, descanso de 12000 ticks por jugador, a 4-10 bloques. Se invoca agachado con un bloque de panal |
+| `periodic_boss.json5` | Revisa cada 100 ticks con 0,1 % de probabilidad, desde el día 20 y al menos 20 días entre uno y otro, a 120-300 bloques. Niveles x5, x10 y x20 con 1, 2 y 3 habilidades, vida máxima 1024 y 4 de daño por nivel. Habilidades cada 160 (rayos), 300 (esbirros), 160 (onda), 100 (regeneración), 400 (escudo), 120 (lluvia de fuego) y 60 ticks (aura marchita) |
+| `npc_missions.json5` | Aparece uno cada 6000 ticks por jugador si no hay otro a 48 bloques, a 6-10 bloques adelante, solo en el Overworld. Pesos fácil 50, difícil 30, ultra 15 y hardcore 5, con 1, 1, 2 y 3 premios |
+| `welcome.json5` | 2500 mangos al entrar por primera vez (mensaje a los 160 ticks) y aviso de misiones a los 200 ticks, solo con FTB Quests |
+| `bans.json5` | Activado, revisa el inventario cada 10 ticks, avisa como máximo cada 40 ticks y trae como baneados y deshabilitados las listas del pack Endless World (214 y 23 ítems); los ítems de mods que no estén instalados se saltan sin escribir nada en la consola |
+
+Las listas de ítems, premios y misiones que trae el mod son las del pack Endless World (con ítems de varios mods); los de mods que no estén instalados se saltan sin escribir nada en la consola. Se reemplazan por las tuyas en el archivo.
 
 ---
 
@@ -1108,6 +1219,20 @@ UMA.dailyReward('nadien_teaks:extra').period('monthly').reward(500).item('minecr
 `item(id, compra, venta)` en las de tienda, y `reward(monto)` abre una entrada nueva a la que `item(id, cantidad)`
 le va sumando objetos.
 
+### `UMA.config(sistema, json)` y `UMA.ban(modo, ítem, mensaje)`
+
+`UMA.config('bee', {...})` pisa valores de los archivos JSON5 de [Eventos](#eventos) y de `bans` (los objetos
+se mezclan; las listas reemplazan a las del archivo). `UMA.ban('all', 'minecraft:tnt', 'Nada de TNT')` suma un
+baneo fijo (`all`, `craft`, `pickup`, `drop`, `equip` o `place`):
+
+```js
+UMA.config('bee', { rounds_max: 20, spawn: { chance: 0.3 } })
+UMA.config('periodic_boss', { min_days_between: 5 })
+UMA.ban('craft', 'minecraft:tnt_minecart')
+```
+
+Los nombres de sistema son `bee`, `periodic_boss`, `npc_missions`, `welcome` y `bans`.
+
 ### Escapes para casos raros
 
 Cuando un builder no cubre algo, los métodos `raw*` aceptan un objeto tal cual:
@@ -1165,15 +1290,18 @@ descarta sin romper el resto.
 /uma spawners list | place | clear
 /uma difficulty get | list | set <id>
 /uma bag <jugadores> <bolsa> [cantidad]
-/money balance | pay | give | take | set
-/money team balance | deposit | withdraw
-/shop [admin | reset]
-/jobs (o /job) [browse | list | join | leave | leaveall | stats | info | top | boost | admin]
-/daily [claim | config | reset | resetplayer]
-/rent [status | pay | extend | reset]
+/uma help [section]
+/uma money balance | pay | give | take | set
+/uma money team balance | deposit | withdraw
+/uma shop [admin | reset]
+/uma jobs [browse | list | join | leave | leaveall | stats | info | top | boost | admin]
+/uma daily [claim | config | reset | resetplayer]
+/uma rent [status | pay | extend | reset]
+/uma ban add all|craft|pickup|drop|equip|place [ítem] [mensaje] | remove <ítem> | list
+/uma event list [active] | <evento> status [true|false] | bee|boss|npc_missions spawn [jugador]
 ```
 
-Todos estos comandos viven también bajo `/uma` (por ejemplo `/uma shop`).
+`/uma help` lista las secciones y `/uma help <sección>` dice para qué sirve cada comando (solo muestra los que podés usar). Todos estos comandos cuelgan de `/uma` (`/ums` es un atajo) para no chocar con los comandos de otros mods.
 
 ### `tps`
 
@@ -1214,42 +1342,42 @@ la que usan las reglas de mob que no declaran una propia. `set` pide permiso 2.
 
 Entrega bolsas por id. Pide permiso 2.
 
-### `/money`
+### `/uma money`
 
 Cuentas del banco. Los importes son en mangos, con decimales opcionales; el sufijo `l` son lucas, así
 que `1.5l` son 1500 mangos.
 
 ```
-/money balance [jugador]
-/money pay <jugador> <importe>
-/money give <jugadores> <importe>
-/money take <jugadores> <importe>
-/money set <jugadores> <importe>
+/uma money balance [jugador]
+/uma money pay <jugador> <importe>
+/uma money give <jugadores> <importe>
+/uma money take <jugadores> <importe>
+/uma money set <jugadores> <importe>
 ```
 
 `balance` de otro jugador, `give`, `take` y `set` piden permiso nivel 2.
 
-### `/shop`
+### `/uma shop`
 
 Abre la [tienda](#tienda) (pantalla «Tiendita») desde cualquier lado. El nivel de permiso y si hay que
-estar al lado de un puesto están en `[shop]`. `/shop admin` abre la pantalla completa para editarla y
-`/shop reset` deshace lo editado; ver [Permisos](#permisos).
+estar al lado de un puesto están en `[shop]`. `/uma shop admin` abre la pantalla completa para editarla y
+`/uma shop reset` deshace lo editado; ver [Permisos](#permisos).
 
-### `/jobs`
+### `/uma jobs`
 
-Abre la pantalla de trabajos (`/job` es lo mismo). `list` y `browse` los muestran, `join` y `leave` lo hacen a
+Abre la pantalla de trabajos. `list` y `browse` los muestran, `join` y `leave` lo hacen a
 mano, `stats` muestra tu progreso, `info` qué paga cada trabajo, `top` el ranking, y `boost` y `admin` (permiso 2)
 son del duplicador de experiencia y de administración. Ver [Trabajos](#trabajos).
 
-### `/daily`
+### `/uma daily`
 
 Abre las [recompensas diarias](#recompensas-diarias). `claim` reclama por chat, `config` abre la pantalla de
 configuración, `reset` restablece los premios y `resetplayer` reinicia los reclamos de un jugador.
 
-### `/rent`
+### `/uma rent`
 
-Con FTB Chunks y FTB Teams. Abre la pantalla de renta de claims. `/rent status` la muestra en el chat,
-`/rent pay` paga un período ahora, y `/rent extend <jugador> <días>` y `/rent reset <jugador>` (permiso
+Con FTB Chunks y FTB Teams. Abre la pantalla de renta de claims. `/uma rent status` la muestra en el chat,
+`/uma rent pay` paga un período ahora, y `/uma rent extend <jugador> <días>` y `/uma rent reset <jugador>` (permiso
 nivel 2) cambian el estado de un equipo.
 
 ---
@@ -1356,12 +1484,16 @@ listas de expresiones regulares sobre el id de la tabla de botín.
 
 | Opción | Por defecto | Qué hace |
 | --- | --- | --- |
-| `enabled` | true | Activa la tienda (la que abren `/shop` y el puesto) |
-| `permission_level` | 0 | Permiso para usar `/shop` |
+| `enabled` | true | Activa la tienda (la que abren `/uma shop` y el puesto) |
+| `permission_level` | 0 | Permiso para usar `/uma shop` |
 | `require_stall_nearby`, `stall_radius` | false, 8 | Obligar a estar cerca de un puesto |
 | `sell_commission_percent` | 3.0 | Comisión de las ventas que no son libres de comisión |
 | `max_amount` | 2304 | Lo máximo que compra o vende un clic |
 | `admin_gui` | true | Permite editar la tienda con los permisos `uma.shop.*` |
+| `price_multiplier`, `sell_multiplier` | 10.0, 1.0 | Multiplican los precios de compra y de venta (no las monedas) |
+| `generated_require_recipe` | true | Lo agregado solo tiene que tener receta |
+| `generated_skip_creative` | true | Lo agregado solo salta los ítems que solo existen en creativo |
+| `generated_ignored_namespaces` | kubejs | Espacios de nombres cuyas recetas no cuentan y cuyos ítems no se agregan |
 | `mod_zones` | true | Una zona por cada mod instalado |
 | `mod_zone_blacklist` | minecraft, neoforge, ultimatemodadditions, ftblibrary | Mods sin zona |
 | `mod_zone_filters` | `ftbquests=(loot\|screen\|book)` | Limita una zona a los ítems cuyo id coincide con la regex (`modid=regex`) |
