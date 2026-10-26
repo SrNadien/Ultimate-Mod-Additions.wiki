@@ -2,8 +2,6 @@
 
 NeoForge 21.1.240 · Minecraft 1.21.1 · mod id `ultimatemodadditions`
 
-En español: [Ultimate-Mod-Additions-ES.md](Ultimate-Mod-Additions-ES.md)
-
 Every piece of content in this mod is defined in JSON and, if KubeJS is installed, in scripts too.
 Nothing is hardcoded: difficulties, drops, bags and trades can all be changed from a
 datapack without recompiling anything.
@@ -21,10 +19,12 @@ looks at the namespace, only at the folder.
 | [Loot bags](#loot-bags) | `uma/loot_bags` and `uma/loot_bag_additions` |
 | [Trades](#trades) | `uma/trades` — the exchange stand |
 | [Currency](#currency) | Coins, bills, the wallet, the ATM, jobs and claim rent |
-| [Shop](#shop) | `/shop`, the exchange stand, one zone per mod and how to edit it |
-| [Daily rewards](#daily-rewards) | `/daily` — daily, weekly and monthly |
-| [Team account](#team-account) | `/money team` with FTB Teams |
+| [Shop](#shop) | `/uma shop`, the exchange stand, one zone per mod and how to edit it |
+| [Daily rewards](#daily-rewards) | `/uma daily` — daily, weekly and monthly |
+| [Team account](#team-account) | `/uma money team` with FTB Teams |
 | [Permissions](#permissions) | Nodes for LuckPerms and FTB Ranks |
+| [Item bans](#item-bans) | `bans.json5`, `/uma ban` and what happens to a banned item |
+| [Events](#events) | Charged bee, periodic boss, NPCs with missions, starting money and quest notice |
 | [Coliseum](#coliseum) | The dimension, the amphitheatre, the portal and the key |
 | [KubeJS](#kubejs) | The `UMA` binding and all of its methods |
 | [Commands](#commands) | `/uma` and `/ums` |
@@ -548,7 +548,7 @@ Accounts are per player and hold up to `[bank] max_balance_mangos`. With your ca
 
 ### Jobs
 
-`/jobs` (or `/job`) opens the jobs screen. On the left is your own skin, dressed in leather armor of the
+`/uma jobs` opens the jobs screen. On the left is your own skin, dressed in leather armor of the
 job's colour and holding the job's tool; top right is a grid with each job's icon (a green dot marks yours);
 below are two tabs: **Actions** (what pays) and **Rewards** (titles and level prizes, the ones you already got
 in green). The ← → arrows move between jobs.
@@ -597,20 +597,20 @@ An action has a `type`, a `target` (an id, a `#tag`, or empty for anything), `pa
 crops `fully_grown`, which only pays when the crop is ripe. The types are `break_block`, `place_block`,
 `kill_entity`, `fish`, `craft`, `smelt`, `brew`, `enchant`, `breed`, `tame` and `explore` (new chunks, no `target`).
 
-`/jobs` does more:
+`/uma jobs` does more:
 
 ```
-/jobs [browse | list | join <job> | leave <job> | leaveall]
-/jobs stats                    your jobs, level, earned today and total
-/jobs info <job>               what it pays and how much
-/jobs top <job>                the leaderboard
-/jobs boost add <all|job> [multiplier] [minutes]
-/jobs boost clear <all|job>
-/jobs boost list
-/jobs admin employ | fire | setlevel | addxp <player> <job> [value]
+/uma jobs [browse | list | join <job> | leave <job> | leaveall]
+/uma jobs stats                    your jobs, level, earned today and total
+/uma jobs info <job>               what it pays and how much
+/uma jobs top <job>                the leaderboard
+/uma jobs boost add <all|job> [multiplier] [minutes]
+/uma jobs boost clear <all|job>
+/uma jobs boost list
+/uma jobs admin employ | fire | setlevel | addxp <player> <job> [value]
 ```
 
-The **experience booster** (`/jobs boost`, permission 2) multiplies the experience of every job (`all`) or of
+The **experience booster** (`/uma jobs boost`, permission 2) multiplies the experience of every job (`all`) or of
 one, forever or for a few minutes. If one exists for `all` and another for a job, they multiply. It
 announces itself to every player.
 
@@ -626,7 +626,7 @@ With FTB Chunks and FTB Teams installed, every team that holds claims pays rent 
 `price_per_chunk_mangos` for each claimed chunk, from the owner's bank account and then from the other
 members. The first period is free, the team is warned `warn_days` before, and a failed payment starts a
 grace period of `grace_days` after which every claim is removed. The rent pauses while the server is
-off, and claiming again after an eviction does not give another free period. `/rent` opens a screen with
+off, and claiming again after an eviction does not give another free period. `/uma rent` opens a screen with
 the state and a Pay now button.
 
 ### FTB Quests reward
@@ -650,7 +650,7 @@ new denomination by value.
 
 ## Shop
 
-There is one shop with two faces: `/shop` opens the **"Tiendita"** screen and the
+There is one shop with two faces: `/uma shop` opens the **"Tiendita"** screen and the
 [exchange stand](#trades) opens the same screen with the **"SHOP"** sign. They use the same data, so whatever
 is added to one shows up in the other.
 
@@ -668,10 +668,16 @@ is added to one shows up in the other.
 Ten hand-made categories (Coins, Basics, Blocks, Food, Materials, Ores, Workstations, Decoration, Technology,
 and Combat and tools). Plus:
 
-- **Automatic fill**: every vanilla item no category lists is added to the one that fits, priced from what it
-  costs to craft (`vanilla_fill`).
+- **Automatic fill**: every vanilla item no category lists is added to the one that fits (decided by the
+  creative tab the item lives in), priced from what it costs to craft (`vanilla_fill`).
 - **One zone per installed mod**, priced from the recipes. FTB Quests is limited to its loot crates, screens
   and book, and FTB Library gets no zone.
+- Whatever is added automatically (the fill and the mod zones) **must have a recipe**, cannot be a creative-only
+  item (operator blocks, spawn eggs) and ignores what only exists because of KubeJS: recipes whose id is in
+  the `kubejs` namespace do not count as a recipe and `kubejs` items get no zone
+  (`generated_ignored_namespaces`).
+- **Every buy price is multiplied by `price_multiplier`** (10 by default) except coins and bills;
+  `sell_multiplier` does the same for selling. Prices you set by hand in the screen are not touched.
 - The `uma/trades/` offers that only ask for money.
 
 ### Categories and products in a datapack
@@ -710,14 +716,14 @@ UMA.shopItems('nadien_teaks:extra').category('ultimatemodadditions:food')
 
 ### Editing it in game
 
-`/shop admin` opens the full screen, with search and sort, and an **Admin** button:
+`/uma shop admin` opens the full screen, with search and sort, and an **Admin** button:
 
 - **+ Zone** creates a zone named after what you typed in the search box, with the item in your hand as icon.
 - **Buy / Sell** and **+ Held item** add what is in your main hand with those prices.
 - **$** changes a product's prices (an empty box keeps that price), **x** removes it, and **- Zone** removes
   the zone.
 
-Changes are saved in the world. `/shop reset` undoes them all. You need the
+Changes are saved in the world. `/uma shop reset` undoes them all. You need the
 [`uma.shop.add`, `uma.shop.remove` and `uma.shop.reset` permissions](#permissions) (or be op), and
 `[shop] admin_gui` turns this editing off.
 
@@ -729,7 +735,7 @@ All of it is in [`[shop]`](#shop-jobs-daily-team_bank-and-villager).
 
 ## Daily rewards
 
-`/daily` opens a screen with three frames: **Daily**, **Weekly** and **Monthly**. You claim by clicking the
+`/uma daily` opens a screen with three frames: **Daily**, **Weekly** and **Monthly**. You claim by clicking the
 frame or the button below; after that the button counts down.
 
 - **Daily**: once per real day (change the reset hour with `[daily] reset_hour`). It keeps a **streak**: miss a
@@ -771,14 +777,14 @@ one of its items on each claim. `mod_entries` and `mod_bonus` turn them off.
 
 ### Configuring them in game
 
-`/daily config` opens a screen for anyone with op or the [`uma.daily.config`](#permissions) permission: the
+`/uma daily config` opens a screen for anyone with op or the [`uma.daily.config`](#permissions) permission: the
 mod bonus (on/off, percent and caps), the reset hour and the login notice on the left; on the right, per period,
 the prize list with `+ Row`, `- Row`, the amount, `+ Held` (adds the item in your hand) and `No items`. Settings
 are saved to the TOML and edited prizes in the world. Once edited, a period's list is fixed and stops adding the
 mod items until it is restored.
 
-Other commands: `/daily claim [daily|weekly|monthly]` claims in chat, `/daily reset` restores the prizes to the
-originals (needs op or the permission) and `/daily resetplayer <player>` (permission 2) resets someone's claims.
+Other commands: `/uma daily claim [daily|weekly|monthly]` claims in chat, `/uma daily reset` restores the prizes to the
+originals (needs op or the permission) and `/uma daily resetplayer <player>` (permission 2) resets someone's claims.
 
 ---
 
@@ -787,9 +793,9 @@ originals (needs op or the permission) and `/daily resetplayer <player>` (permis
 With FTB Chunks and FTB Teams, every created team (party) has a shared account only its members can see and use:
 
 ```
-/money team balance
-/money team deposit <amount>      (also /money pay team <amount>)
-/money team withdraw <amount>
+/uma money team balance
+/uma money team deposit <amount>      (also /uma money pay team <amount>)
+/uma money team withdraw <amount>
 ```
 
 Any member can deposit; withdrawing needs the `[team_bank] withdraw_rank` rank (officer by default). With
@@ -806,8 +812,111 @@ They work with LuckPerms, FTB Ranks or any mod that uses NeoForge's permission A
 | --- | --- |
 | `uma.shop.add` | Adding zones and products from the shop screen |
 | `uma.shop.remove` | Removing zones and products |
-| `uma.shop.reset` | `/shop reset` |
-| `uma.daily.config` | `/daily config` and `/daily reset` |
+| `uma.shop.reset` | `/uma shop reset` |
+| `uma.daily.config` | `/uma daily config` and `/uma daily reset` |
+
+---
+
+## Item bans
+
+Banned items cannot be crafted, carried in the inventory, dropped, equipped or placed. They are set in
+`config/ultimatemodadditions/bans.json5` (created by itself and read again when it changes, no restart):
+
+```json5
+{
+  enabled: true,
+  remove_recipes: true,
+  scan_interval_ticks: 10,
+  notify_cooldown_ticks: 40,
+  banned: ["minecraft:tnt_minecart"],
+  disabled: ["avaritia:neutron_collector"],
+  rules: [
+    { item: "minecraft:elytra", modes: ["equip"], message: "No flying" }
+  ]
+}
+```
+
+| Field | What it does |
+| --- | --- |
+| `banned` | Items banned in every mode; shown as BANNED |
+| `disabled` | Same, but shown as DISABLED (items with no recipe in the pack) |
+| `rules` | Ban for only some modes: `craft`, `pickup`, `drop`, `equip`, `place` or `all`, with an optional `message` |
+| `remove_recipes` | Removes the recipes of items with the `craft` mode |
+| `scan_interval_ticks` | How often each player's inventory is checked |
+
+What happens to a banned item:
+
+- It is taken from the player's inventory and a `[Banned]` notice with the reason appears.
+- It cannot be crafted: its recipes are removed on reload (it is also hidden from JEI).
+- With the `drop` mode it cannot be dropped (it goes back to the inventory) and with `place` it cannot be placed.
+- On the client the tooltip renames it to BANNED and explains the rule.
+
+Operators also ban in game, and that is saved in the world:
+
+```
+/uma ban add all|craft|pickup|drop|equip|place [item] [message]
+/uma ban remove <item>
+/uma ban list
+```
+
+Without an item, `add` bans the one in your hand. To also remove its recipe, put it in `bans.json5` (or use
+KubeJS `UMA.ban`) and run `/reload`.
+
+---
+
+## Events
+
+Four events, each with its own JSON5 file in `config/ultimatemodadditions/`. They are created by themselves with
+default values, read again when they change and can be overridden from KubeJS with `UMA.config('<file>', {...})`.
+Each event is turned on and off in the world with `/uma event <event> status true|false`.
+
+| Event | File | What it does |
+| --- | --- | --- |
+| `bee` | `bee.json5` | A **charged bee** shows up by itself near players (or is summoned by sneaking with a honeycomb block, or with `/uma event bee spawn`) and drops random items for a few rounds. When it leaves it drops coins |
+| `boss` | `periodic_boss.json5` | Every so often a **boss** (vanilla or modded) boosted x5, x10 or x20 appears, with unique abilities and a notice with coordinates and dimension. It drops a prize when it dies |
+| `npc_missions` | `npc_missions.json5` | **NPCs** with no AI and a name appear in front of players with a delivery mission of easy, hard, ultra or hardcore level. You hand the items over with right click and it pays when complete |
+| `welcome` | `welcome.json5` | **Starting money** (2500 mangos the first time each player joins) and the FTB Quests **quest notice** on login |
+
+### Charged bee
+
+`wait_ticks` is the time between two drops and `rounds_min`/`rounds_max` how many times it drops. `items` is the pool
+every drop comes from (repeats weigh more, `"2x mod:item"` drops two and `"mod:item[components]"` keeps components);
+with `rare_chance` the drop comes from `rare_items`. `excluded` never drops, `coins` defines the final coins (from
+`min` to `max`), `manual_drops` are extra drops and `only_manual` makes it drop only those. The `spawn` block controls
+the natural appearance (`chance` per check, `player_cooldown_ticks` of rest per player).
+
+### Periodic boss
+
+`check_ticks`, `chance`, `min_days_between` and `first_day` control when it appears. The boss comes from the tags in
+`boss_tags` plus `extra_bosses`, minus `excluded_bosses`. Each entry of `levels` (5, 10, 20) multiplies its health (up
+to `max_health_cap`; what is missing is made up by reducing the damage it takes) and gives it the number of abilities in
+`abilities_per_level`. The abilities are `lightning`, `minions`, `shockwave`, `regeneration`, `shield`, `fire_rain` and
+`wither_aura`, each with `enabled` and `every_ticks`. `rewards` works like the bee, with `tries` per level and `levels`
+on every manual drop. The boss's normal loot does not drop.
+
+### NPCs with missions
+
+`levels` has `easy`, `hard`, `ultra` and `hardcore`, each with `name`, `color`, `weight` (relative chance),
+`deliveries` and `prizes` (`[item, min, max]`), `prize_count` and `xp`. `mobs` are the entities used as the body
+(missing ones are skipped), `dimensions` where they appear and `spawn_period_ticks` how often.
+
+### Welcome
+
+`starting_money` pays `mangos` into the account the first time; changing `key` gives it to everyone again.
+`quest_notice` reminds players to open the quest book (only with FTB Quests if `only_with_ftb_quests` is true);
+empty texts use the translated ones of the mod.
+
+### Default values
+
+| File | Values |
+| --- | --- |
+| `bee.json5` | Drops every 60 ticks, 5 to 12 rounds, 1 % rare item, 1 to 5 coins when it leaves. It shows up by itself: it checks every 1200 ticks, 15 % per player, 12000 ticks of rest per player, 4-10 blocks away. Summoned by sneaking with a honeycomb block |
+| `periodic_boss.json5` | Checks every 100 ticks with 0.1 % chance, from day 20 and at least 20 days apart, 120-300 blocks away. Levels x5, x10 and x20 with 1, 2 and 3 abilities, 1024 max health and 4 damage per level. Abilities every 160 (lightning), 300 (minions), 160 (shockwave), 100 (regeneration), 400 (shield), 120 (fire rain) and 60 ticks (withering aura) |
+| `npc_missions.json5` | One every 6000 ticks per player when there is none within 48 blocks, 6-10 blocks ahead, Overworld only. Weights easy 50, hard 30, ultra 15 and hardcore 5, with 1, 1, 2 and 3 prizes |
+| `welcome.json5` | 2500 mangos on first join (message after 160 ticks) and quest notice after 200 ticks, only with FTB Quests |
+| `bans.json5` | On, checks the inventory every 10 ticks, warns at most every 40 ticks and ships with the Endless World pack lists as banned and disabled (214 and 23 items); items of mods that are not installed are skipped without writing anything to the console |
+
+The item, prize and mission lists the mod ships are the ones of the Endless World pack (with items from several mods); those of mods that are not installed are skipped without writing anything to the console. Replace them with your own in the file.
 
 ---
 
@@ -1104,6 +1213,20 @@ UMA.dailyReward('nadien_teaks:extra').period('monthly').reward(500).item('minecr
 `item(id, buy, sell)` on the shop ones, and `reward(amount)` opens a new entry that `item(id, count)` keeps
 adding items to.
 
+### `UMA.config(system, json)` and `UMA.ban(mode, item, message)`
+
+`UMA.config('bee', {...})` overrides values of the JSON5 files of [Events](#events) and `bans` (objects are
+merged; lists replace the ones in the file). `UMA.ban('all', 'minecraft:tnt', 'No TNT')` adds a fixed ban
+(`all`, `craft`, `pickup`, `drop`, `equip` or `place`):
+
+```js
+UMA.config('bee', { rounds_max: 20, spawn: { chance: 0.3 } })
+UMA.config('periodic_boss', { min_days_between: 5 })
+UMA.ban('craft', 'minecraft:tnt_minecart')
+```
+
+The system names are `bee`, `periodic_boss`, `npc_missions`, `welcome` and `bans`.
+
 ### Escape hatches
 
 When a builder does not cover something, the `raw*` methods take an object as-is:
@@ -1161,15 +1284,18 @@ breaking the rest.
 /uma spawners list | place | clear
 /uma difficulty get | list | set <id>
 /uma bag <players> <bag> [amount]
-/money balance | pay | give | take | set
-/money team balance | deposit | withdraw
-/shop [admin | reset]
-/jobs (or /job) [browse | list | join | leave | leaveall | stats | info | top | boost | admin]
-/daily [claim | config | reset | resetplayer]
-/rent [status | pay | extend | reset]
+/uma help [section]
+/uma money balance | pay | give | take | set
+/uma money team balance | deposit | withdraw
+/uma shop [admin | reset]
+/uma jobs [browse | list | join | leave | leaveall | stats | info | top | boost | admin]
+/uma daily [claim | config | reset | resetplayer]
+/uma rent [status | pay | extend | reset]
+/uma ban add all|craft|pickup|drop|equip|place [item] [message] | remove <item> | list
+/uma event list [active] | <event> status [true|false] | bee|boss|npc_missions spawn [player]
 ```
 
-All of these also live under `/uma` (for example `/uma shop`).
+`/uma help` lists the sections, and `/uma help <section>` says what each command is for (it only shows the ones you can use). All of these hang from `/uma` (`/ums` is a shortcut for it) so they do not clash with the commands of other mods.
 
 ### `tps`
 
@@ -1211,42 +1337,42 @@ save. It is the one used by mob rules that do not declare their own. `set` needs
 
 Hands out bags by id. Needs permission level 2.
 
-### `/money`
+### `/uma money`
 
 Bank accounts. Amounts are in mangos, with optional decimals; the suffix `l` means lucas, so `1.5l` is
 1500 mangos.
 
 ```
-/money balance [player]
-/money pay <player> <amount>
-/money give <players> <amount>
-/money take <players> <amount>
-/money set <players> <amount>
+/uma money balance [player]
+/uma money pay <player> <amount>
+/uma money give <players> <amount>
+/uma money take <players> <amount>
+/uma money set <players> <amount>
 ```
 
 `balance` of another player, `give`, `take` and `set` need permission level 2.
 
-### `/shop`
+### `/uma shop`
 
 Opens the [shop](#shop) ("Tiendita" screen) from anywhere. Permission level and whether you must be next to a
-stand are in `[shop]`. `/shop admin` opens the full screen for editing it and `/shop reset` undoes the edits;
+stand are in `[shop]`. `/uma shop admin` opens the full screen for editing it and `/uma shop reset` undoes the edits;
 see [Permissions](#permissions).
 
-### `/jobs`
+### `/uma jobs`
 
-Opens the jobs screen (`/job` is the same). `list` and `browse` show them, `join` and `leave` do it by hand,
+Opens the jobs screen. `list` and `browse` show them, `join` and `leave` do it by hand,
 `stats` shows your progress, `info` what each job pays, `top` the leaderboard, and `boost` and `admin`
 (permission 2) are the experience booster and administration. See [Jobs](#jobs).
 
-### `/daily`
+### `/uma daily`
 
 Opens the [daily rewards](#daily-rewards). `claim` claims in chat, `config` opens the configuration screen,
 `reset` restores the prizes and `resetplayer` resets a player's claims.
 
-### `/rent`
+### `/uma rent`
 
-With FTB Chunks and FTB Teams. Opens the claim rent screen. `/rent status` shows it in chat,
-`/rent pay` pays one period now, and `/rent extend <player> <days>` and `/rent reset <player>` (permission
+With FTB Chunks and FTB Teams. Opens the claim rent screen. `/uma rent status` shows it in chat,
+`/uma rent pay` pays one period now, and `/uma rent extend <player> <days>` and `/uma rent reset <player>` (permission
 level 2) change a team's state.
 
 ---
@@ -1353,12 +1479,16 @@ of regular expressions over the loot table id.
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `enabled` | true | Turns the shop on (the one `/shop` and the stand open) |
-| `permission_level` | 0 | Permission to use `/shop` |
+| `enabled` | true | Turns the shop on (the one `/uma shop` and the stand open) |
+| `permission_level` | 0 | Permission to use `/uma shop` |
 | `require_stall_nearby`, `stall_radius` | false, 8 | Force being near a stand |
 | `sell_commission_percent` | 3.0 | Commission on sales that are not commission free |
 | `max_amount` | 2304 | Most one click buys or sells |
 | `admin_gui` | true | Lets people with the `uma.shop.*` permissions edit the shop |
+| `price_multiplier`, `sell_multiplier` | 10.0, 1.0 | Multiply the buy and sell prices (not coins) |
+| `generated_require_recipe` | true | Whatever is added automatically must have a recipe |
+| `generated_skip_creative` | true | Whatever is added automatically skips creative-only items |
+| `generated_ignored_namespaces` | kubejs | Namespaces whose recipes do not count and whose items are not added |
 | `mod_zones` | true | One zone per installed mod |
 | `mod_zone_blacklist` | minecraft, neoforge, ultimatemodadditions, ftblibrary | Mods without a zone |
 | `mod_zone_filters` | `ftbquests=(loot\|screen\|book)` | Limits a zone to items whose id matches the regex (`modid=regex`) |
